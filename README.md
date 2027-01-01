@@ -57,7 +57,7 @@ coding-env-setup-skill/
 ```bash
 # 1. 仓库内校验（无需额外安装）
 python3 tools/check_market_fields.py coding-env-uv-setup
-python3 tools/privacy_scan.py coding-env-uv-setup . --forbid "<需要禁止出现的个人标识>"
+python3 tools/privacy_scan.py --forbid "<需要禁止出现的个人标识>" coding-env-uv-setup . dist
 tools/run_selftest.sh
 tools/run_e2e.sh
 tools/run_degradation_tests.sh
