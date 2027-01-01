@@ -27,10 +27,21 @@ def main():
 
     csv_path = Path(args.csv).expanduser().resolve()
     out = Path(args.out).expanduser().resolve()
-    with csv_path.open("r", encoding="utf-8-sig", newline="") as fh:
-        rows = list(csv.DictReader(fh))
-    rows = rows[:args.top]
-    max_bytes = max((int(r["total_bytes"]) for r in rows), default=0) or 1
+    try:
+        with csv_path.open("r", encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        rows = rows[:args.top]
+        max_bytes = max((int(row["total_bytes"]) for row in rows), default=0) or 1
+        normalized = []
+        for row in rows:
+            ext = html.escape(row["extension"])
+            count = html.escape(row["count"])
+            total = int(row["total_bytes"])
+            width = round(total * 100 / max_bytes, 2)
+            normalized.append((ext, count, total, width))
+    except (OSError, UnicodeDecodeError, csv.Error, KeyError, TypeError, ValueError) as exc:
+        print("CSV 表头或数值列非法: {}".format(exc), file=sys.stderr)
+        return 2
 
     parts = [
         "<!doctype html>", '<html lang="zh-CN">', "<head>", '<meta charset="utf-8">',
@@ -39,11 +50,7 @@ def main():
         '<p class="note">数据由 scan_dir_stats.py 生成，仅含聚合数字，不含文件名或绝对路径。</p>',
         "<table><thead><tr><th>后缀</th><th>数量</th><th>占用字节</th><th>占比</th></tr></thead><tbody>",
     ]
-    for r in rows:
-        ext = html.escape(r["extension"])
-        count = html.escape(r["count"])
-        total = int(r["total_bytes"])
-        width = round(total * 100 / max_bytes, 2)
+    for ext, count, total, width in normalized:
         parts.append(
             '<tr><td>{}</td><td class="num">{}</td><td class="num">{}</td>'
             '<td><div class="bar" style="width:{}%"></div></td></tr>'.format(ext, count, total, width)

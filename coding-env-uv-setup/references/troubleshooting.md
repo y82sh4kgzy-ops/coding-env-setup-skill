@@ -35,9 +35,11 @@ default = true
 
 ```bash
 uv --version
-uv init --no-readme --name <项目名>
+uv init --no-readme --bare --vcs none --name <项目名>
 uv venv --python 3.12
 uv pip install --python .venv/bin/python <包名>
 ```
+
+仅配置环境时使用上面的 `--bare --vcs none`，避免默认初始化额外创建 `.git/`、`.python-version`、`src/` 与构建配置；需要完整项目脚手架时再省略这些参数。
 
 `uv` 本体安装到个人主目录；`uv` 的缓存与托管 Python 下载目录也位于用户主目录下，需在交付说明中如实告知。

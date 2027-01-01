@@ -15,10 +15,15 @@ from pathlib import Path
 SELF = Path(__file__).resolve()
 PATTERNS = {
     "个人主目录路径": re.compile("/" + "Users" + "/"),
+    "Windows 用户目录路径": re.compile(r"[A-Za-z]:\\Users\\", re.IGNORECASE),
     "密钥 token 形态": re.compile(r"(?:sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|AIza[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{16,})"),
     "私钥头": re.compile("-----" + "BEGIN " + ".*PRIVATE KEY" + "-----"),
 }
 ENV_NAME = re.compile(r"^\.env(?:\..*)?$")
+
+
+def _is_env_name(name):
+    return bool(ENV_NAME.search(name.lower()))
 
 
 def _check_text(label, text, forbid, hits):
@@ -37,7 +42,7 @@ def _scan_zip(path, forbid, hits):
                 if info.is_dir():
                     continue
                 name = info.filename
-                if ENV_NAME.search(Path(name).name):
+                if _is_env_name(Path(name).name):
                     hits.append("{}: 存在 .env 类文件".format(name))
                 if "__MACOSX/" in name or ".DS_Store" in name:
                     hits.append("{}: 包内杂质".format(name))
@@ -55,28 +60,26 @@ def _is_zip(path):
         return fh.read(4) in (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")
 
 
-def _scan_path(target, forbid, hits):
-    if target.suffix.lower() == ".zip" and _is_zip(target):
-        _scan_zip(target, forbid, hits)
+def _scan_file(path, label, forbid, hits):
+    if path.resolve() == SELF:
         return
+    if _is_env_name(path.name):
+        hits.append("{}: 存在 .env 类文件".format(label))
+    if _is_zip(path):
+        _scan_zip(path, forbid, hits)
+    else:
+        _check_text(str(label), path.read_text(encoding="utf-8", errors="ignore"), forbid, hits)
+
+
+def _scan_path(target, forbid, hits):
     if target.is_file():
-        if ENV_NAME.search(target.name):
-            hits.append("{}: 存在 .env 类文件".format(target.name))
-        if target.resolve() == SELF:
-            return
-        _check_text(str(target.name), target.read_text(encoding="utf-8", errors="ignore"), forbid, hits)
+        _scan_file(target, target.name, forbid, hits)
         return
     for path in sorted(target.rglob("*")):
         if ".git" in path.parts or path.resolve() == SELF:
             continue
         if path.is_file():
-            if ENV_NAME.search(path.name):
-                hits.append("{}: 存在 .env 类文件".format(path.relative_to(target)))
-            if path.suffix.lower() == ".zip" and _is_zip(path):
-                _scan_zip(path, forbid, hits)
-            else:
-                _check_text(str(path.relative_to(target)),
-                            path.read_text(encoding="utf-8", errors="ignore"), forbid, hits)
+            _scan_file(path, path.relative_to(target), forbid, hits)
 
 
 def main():
@@ -93,8 +96,8 @@ def main():
         _scan_path(path, args.forbid, hits)
     if hits:
         print("脱敏扫描失败，命中 {} 处:".format(len(hits)))
-        for h in hits:
-            print("  - " + h)
+        for hit in hits:
+            print("  - " + hit)
         return 1
     print("脱敏扫描通过：0 命中（共 {} 个目标）".format(len(args.targets)))
     return 0

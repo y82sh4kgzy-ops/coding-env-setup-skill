@@ -43,6 +43,7 @@ coding-env-setup-skill/
 ├── NOTICE.md             中文非商用许可声明（随发行包分发）
 ├── EDITIONS.md           免费开源版 vs 1 元付费版对比
 ├── CHANGELOG.md          版本记录
+├── LICENSE-MARKET-PAID.md 市场付费版授权草案（确认前不得提交付费版）
 ├── coding-env-uv-setup/  技能包（仅此目录进 zip）
 │   ├── SKILL.md
 │   ├── references/       workspace-files.md、troubleshooting.md
@@ -55,12 +56,13 @@ coding-env-setup-skill/
 ## 校验与打包
 
 ```bash
-# 1. 仓库内校验（无需额外安装）
+# 1. 仓库内校验（脚本仅用标准库；E2E 另需 uv 与网络）
 python3 tools/check_market_fields.py coding-env-uv-setup
-python3 tools/privacy_scan.py --forbid "<需要禁止出现的个人标识>" coding-env-uv-setup . dist
+python3 tools/privacy_scan.py --forbid "<需要禁止出现的个人标识>" coding-env-uv-setup .
 tools/run_selftest.sh
-tools/run_e2e.sh
+tools/run_privacy_selftest.sh
 tools/run_degradation_tests.sh
+tools/run_e2e.sh
 
 # 2. 本机内置 quick_validate.py 校验（需已安装 WorkBuddy）
 CREATOR="$(dirname "$(find "${WORKBUDDY_CONFIG_DIR:-$HOME/.workbuddy}/plugins/cache/workbuddy-builtin/skill-skill-creator" -name quick_validate.py 2>/dev/null | head -n 1)")"
@@ -73,7 +75,7 @@ python3 tools/build_zip.py coding-env-uv-setup dist --layout flat --name coding-
 python3 tools/build_zip.py coding-env-uv-setup dist --layout wrapped --name coding-env-uv-setup-paid-1cny-wrapped --extra-file LICENSE --extra-file LICENSE-MARKET-PAID.md
 
 # 4. 包内容与脱敏复核
-python3 tools/privacy_scan.py dist
+python3 tools/privacy_scan.py --forbid "<需要禁止出现的个人标识>" dist
 for z in dist/*.zip; do unzip -l "$z" | head -n 20; done
 ```
 

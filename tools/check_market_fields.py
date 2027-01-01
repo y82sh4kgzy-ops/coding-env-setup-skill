@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""检查 WorkBuddy 市场上架字段、命名、版本号与正文篇幅。"""
+"""检查 WorkBuddy 市场上架字段、命名、版本号、中英文案例与正文篇幅。"""
 
 import argparse
 import re
@@ -11,6 +11,15 @@ REQUIRED = (
     "description_zh", "description_en", "version", "author",
 )
 PLAIN_KEYS = REQUIRED + ("allowed-tools",)
+EXAMPLE_KEYS = ("examples_zh", "examples_en")
+PLACEHOLDERS = ("个人开发者", "your-", "your_", "TODO", "TBD", "待填", "待替换", "示例作者")
+
+
+def _unquote(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+        return value[1:-1].replace('\\"', '"')
+    return value
 
 
 def parse_frontmatter(text):
@@ -19,16 +28,25 @@ def parse_frontmatter(text):
     end = text.find("\n---\n", 4)
     if end < 0:
         return None, None
-    fm = text[4:end]
+    fm_text = text[4:end]
     body = text[end + 5:]
     data = {}
-    for line in fm.splitlines():
-        m = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
-        if m and m.group(1) in PLAIN_KEYS:
-            val = m.group(2).strip()
-            if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
-                val = val[1:-1].replace('\\"', '"')
-            data[m.group(1)] = val
+    current_examples = None
+    for line in fm_text.splitlines():
+        item = re.match(r"^\s+-\s+(.*)$", line)
+        if item and current_examples:
+            data[current_examples].append(_unquote(item.group(1)))
+            continue
+        current_examples = None
+        match = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if not match:
+            continue
+        key, value = match.group(1), match.group(2).strip()
+        if key in PLAIN_KEYS:
+            data[key] = _unquote(value)
+        elif key in EXAMPLE_KEYS:
+            data[key] = []
+            current_examples = key
     return data, body
 
 
@@ -41,12 +59,19 @@ def main():
     fm, body = parse_frontmatter(text)
     errors = []
     if fm is None:
-        errors.append("frontmatter 不合法")
-        print("失败: " + "; ".join(errors))
+        print("失败: frontmatter 不合法")
         return 1
     for key in REQUIRED:
         if not fm.get(key):
             errors.append("缺少必填字段 " + key)
+    for key in EXAMPLE_KEYS:
+        values = fm.get(key)
+        if not isinstance(values, list) or not values or any(not value.strip() for value in values):
+            errors.append(key + " 必须至少含一条非空案例")
+        elif any(any(marker.lower() in value.lower() for marker in PLACEHOLDERS) for value in values):
+            errors.append(key + " 含语义占位")
+    if all(isinstance(fm.get(key), list) for key in EXAMPLE_KEYS) and len(fm[EXAMPLE_KEYS[0]]) != len(fm[EXAMPLE_KEYS[1]]):
+        errors.append("examples_zh 与 examples_en 数量不一致")
     name = fm.get("name", "")
     if not re.match(r"^[a-z0-9-]+$", name) or name.startswith("-") or name.endswith("-") or "--" in name:
         errors.append("name 不符合小写 kebab-case 规范")
@@ -60,8 +85,7 @@ def main():
         errors.append("description 含尖括号")
     if "{{" in text or "}}" in text:
         errors.append("存在未替换的 {{ }} 占位符")
-    PLACEHOLDERS = ("个人开发者", "your-", "your_", "TODO", "TBD", "待填", "待替换", "示例作者")
-    if any(p.lower() in fm.get("author", "").lower() for p in PLACEHOLDERS):
+    if any(marker.lower() in fm.get("author", "").lower() for marker in PLACEHOLDERS):
         errors.append("author 仍为语义占位，需替换为真实开发者昵称")
     zh_chars = len(re.findall(r"[\u4e00-\u9fff]", body))
     if zh_chars > 2500:
@@ -69,7 +93,7 @@ def main():
     if errors:
         print("失败: " + "; ".join(errors))
         return 1
-    print("市场字段校验通过：8 个必填字段齐全，name={}, version={}, 正文汉字数={}".format(
+    print("市场字段校验通过：8 个必填字段与中英文案例齐全，name={}, version={}, 正文汉字数={}".format(
         name, fm["version"], zh_chars))
     return 0
 

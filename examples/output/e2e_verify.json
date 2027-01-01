@@ -6,6 +6,9 @@
     "A4_agents_contract": true,
     "A5_csv_output": true
   },
+  "not_evaluated": [],
+  "baseline_detail": "系统 Python 路径与版本一致",
+  "agents_detail": "AGENTS.md 约定完整",
   "csv_detail": "5 行 5 种后缀",
   "all_pass": true
 }

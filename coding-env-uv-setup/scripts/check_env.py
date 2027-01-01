@@ -9,7 +9,10 @@ import sys
 from pathlib import Path
 
 WATCH_FILES = ("AGENTS.md", "pyproject.toml", ".venv", ".gitignore", ".env")
-CLOUD_MARKERS = ("onedrive", "icloud", "dropbox", "googledrive", "云盘", "同步")
+CLOUD_MARKERS = (
+    "onedrive", "icloud", "clouddocs", "mobile documents",
+    "dropbox", "googledrive", "云盘", "同步",
+)
 
 
 def _run_version(cmd):

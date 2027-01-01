@@ -4,6 +4,7 @@
 import argparse
 import csv
 import os
+import stat as stat_module
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -32,29 +33,49 @@ def main():
     counts = defaultdict(int)
     sizes = defaultdict(int)
     unreadable = 0
-    for entry in target.rglob("*"):
-        if entry.is_symlink():
-            continue
-        try:
-            if entry.is_file():
-                ext = entry.suffix.lower() or NO_EXT
-                counts[ext] += 1
-                sizes[ext] += entry.stat().st_size
-        except OSError:
-            unreadable += 1
+    walk_errors = []
 
-    rows = sorted(zip(counts.keys(), (counts[k] for k in counts), (sizes[k] for k in counts)),
-                  key=lambda r: (-r[2], r[0]))
+    def on_walk_error(exc):
+        walk_errors.append(exc)
+
+    for root, dirs, files in os.walk(str(target), topdown=True, onerror=on_walk_error, followlinks=False):
+        root_path = Path(root)
+        dirs[:] = sorted(name for name in dirs if not (root_path / name).is_symlink())
+        for name in sorted(files):
+            entry = root_path / name
+            if entry.is_symlink() or entry.resolve() == out:
+                continue
+            try:
+                info = entry.stat()
+                if stat_module.S_ISREG(info.st_mode):
+                    ext = entry.suffix.lower() or NO_EXT
+                    counts[ext] += 1
+                    sizes[ext] += info.st_size
+            except OSError:
+                unreadable += 1
+
+    if walk_errors:
+        exc = walk_errors[0]
+        location = Path(exc.filename).name if exc.filename else target.name
+        print("目录或子目录无读取权限，未生成 CSV: {} ({})".format(
+            location, exc.strerror or str(exc)), file=sys.stderr)
+        return 2
+
+    rows = sorted(((ext, counts[ext], sizes[ext]) for ext in counts),
+                  key=lambda row: (-row[2], row[0]))
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8-sig", newline="") as fh:
         writer = csv.writer(fh, lineterminator="\n")
         writer.writerow(("extension", "count", "total_bytes"))
-        for ext, count, total in rows:
-            writer.writerow((ext, count, total))
+        writer.writerows(rows)
 
     if unreadable:
         print("无法读取的条目数: {}".format(unreadable), file=sys.stderr)
-    print("已统计 {} 种后缀，共 {} 个文件，输出 {}".format(len(rows), sum(counts.values()), out.name))
+    summary = "已统计 {} 种后缀，共 {} 个文件，输出 {}".format(
+        len(rows), sum(counts.values()), out.name)
+    if unreadable:
+        summary += "；另有 {} 个条目无法读取".format(unreadable)
+    print(summary)
     return 0
 
 

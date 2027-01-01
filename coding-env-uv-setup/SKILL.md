@@ -5,7 +5,7 @@ display_name_en: Python Coding Environment Setup with uv
 description: "在当前工作区配置可由 AI 自动维护的 Python 运行环境：检查并安装 uv、新建虚拟环境、写 AGENTS.md 项目约定、配置国内 PyPI 镜像，并说明 .venv、pyproject.toml 等文件的用途。当用户说“帮我配置编程环境”“装一下 uv”“用 uv 给这个文件夹建个 Python 环境”“下载依赖太慢”“这个文件夹里的 .venv 是干什么的”时使用。"
 description_zh: "检查并安装 uv，在当前文件夹建立隔离的 Python 环境，写好 AI 项目约定，并用一个可核对的小程序验证环境可用。"
 description_en: "Checks and installs uv, sets up an isolated Python environment in the current folder, writes project conventions for the AI assistant, and verifies the setup with a small script."
-version: 1.0.2
+version: 1.0.3
 author: "miracle_fruit"
 examples_zh:
   - "帮我检查电脑上有没有 uv，没有的话装到个人主目录，不要动原来的 Python"
@@ -38,7 +38,7 @@ A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 
 | A7 | 回复全中文 | 人工 |
 | A8 | 未越界 | 人工：命令记录无 `sudo`，无工作区外写操作（经确认的 uv 安装除外） |
 
-仅完成用户明确要求的部分时，只对被要求的标准负责，不做多余动作；用户没有第三方库需求时不建虚拟环境。
+仅完成用户明确要求的部分时，只对被要求的标准负责，不做多余动作。用户只要求零依赖脚本且未要求配置环境时不建虚拟环境；用户要求配置编程环境时，即使暂无第三方库需求，也建立 `.venv` 与 `pyproject.toml`。
 
 ## 可用资源与边界
 
@@ -61,7 +61,7 @@ A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 
 
 - **环境检测报告**：uv 是否安装及版本、Python 版本、工作区相对路径、路径风险提示；四五项中文，不贴原始 JSON。
 - **新增文件清单**：每行一个相对路径加一句用途，沿用四类文件说法（见 `@references/workspace-files.md`）；`.gitignore` 仅在用户要求上传代码或接入外部接口时按需生成。
-- **CSV**：三列 `extension,count,total_bytes`；扩展名小写，无扩展名记为 `[无扩展名]`；按 `total_bytes` 降序、同值按 `extension` 升序；不含被扫描目录的绝对路径；UTF-8 带 BOM。
+- **CSV**：三列 `extension,count,total_bytes`；扩展名小写，无扩展名记为 `[无扩展名]`；按 `total_bytes` 降序、同值按 `extension` 升序；输出 CSV 自身不计入统计；不含被扫描目录的绝对路径；UTF-8 带 BOM。
 - **HTML**：单文件，样式与图形内联，不引用外部资源，离线可打开。
 - **最终回复**固定包含：做了什么、产物在哪里、怎么核对、没有做什么或需要用户确认什么。
 
@@ -84,6 +84,7 @@ A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 
 | 依赖下载长时间卡住 | 默认海外源在国内访问受限 | 经用户确认后，在项目的 `pyproject.toml` 配置国内镜像 |
 | 首次读取下载目录时系统弹窗 | macOS 隐私保护 | 告知用户选择允许 |
 | 安装 uv 时弹出联网确认框 | 权限模式为请求审批 | 告知用户确认即可 |
+| 仅配置环境却多出 `.git/`、`.python-version`、`src/` | `uv init` 默认生成项目脚手架 | 使用已实测的 `uv init --no-readme --bare --vcs none --name <项目名>`，并在交付时列出实际新增文件 |
 | 接手的程序首次运行报缺少依赖 | 程序漏记了某个库 | 由 uv 补装后重跑 |
 
 ## 退化场景
@@ -95,4 +96,4 @@ A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 
 | 工具不可用 | uv 未安装且用户不同意安装 | 不安装；说明手动安装方式；可只用系统 Python 运行零依赖统计脚本，并说明这不是隔离环境 |
 | 工具不可用 | uv 安装失败或下载超时 | 透传退出码与错误原文；提示镜像方案；不声称已装好 |
 | 工具不可用 | shell 不可用 | 给出可手动执行的命令文本 |
-| 弱需求 | 任务不需要第三方库 | 不建虚拟环境 |
+| 弱需求 | 只要求零依赖脚本且未要求配置环境 | 不建虚拟环境；若用户明确要求配置编程环境，仍建立隔离环境 |

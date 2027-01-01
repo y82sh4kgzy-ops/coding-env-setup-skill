@@ -6,8 +6,13 @@ import sys
 import zipfile
 from pathlib import Path
 
-EXCLUDE_NAMES = {".DS_Store", "__pycache__", ".env"}
+EXCLUDE_NAMES = {".DS_Store", "__pycache__"}
 EXCLUDE_SUFFIX = (".pyc", ".pyo")
+
+
+def _excluded(path):
+    return any(part in EXCLUDE_NAMES or part.lower() == ".env" or part.lower().startswith(".env.")
+               for part in path.parts) or path.suffix in EXCLUDE_SUFFIX
 
 
 def main():
@@ -24,24 +29,34 @@ def main():
     if not (skill / "SKILL.md").is_file():
         print("缺少 SKILL.md", file=sys.stderr)
         return 1
+    extra_paths = []
+    for extra in args.extra_file:
+        extra_path = Path(extra).expanduser().resolve()
+        if not extra_path.is_file():
+            print("额外文件不存在: {}".format(extra), file=sys.stderr)
+            return 1
+        extra_paths.append(extra_path)
+
     out_dir.mkdir(parents=True, exist_ok=True)
     zip_name = args.name or skill.name
     zip_path = out_dir / (zip_name + ".zip")
+    temp_path = out_dir / ("." + zip_name + ".zip.tmp")
     base = skill if args.layout == "flat" else skill.parent
-
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for path in sorted(skill.rglob("*")):
-            if any(part in EXCLUDE_NAMES for part in path.parts) or path.suffix in EXCLUDE_SUFFIX:
-                continue
-            if path.is_file():
-                zf.write(path, path.relative_to(base).as_posix())
-        for extra in args.extra_file:
-            extra_path = Path(extra).expanduser().resolve()
-            if not extra_path.is_file():
-                print("额外文件不存在: {}".format(extra), file=sys.stderr)
-                return 1
-            prefix = skill.name + "/" if args.layout == "wrapped" else ""
-            zf.write(extra_path, prefix + extra_path.name)
+    try:
+        with zipfile.ZipFile(temp_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for path in sorted(skill.rglob("*")):
+                if _excluded(path):
+                    continue
+                if path.is_file():
+                    zf.write(path, path.relative_to(base).as_posix())
+            for extra_path in extra_paths:
+                prefix = skill.name + "/" if args.layout == "wrapped" else ""
+                zf.write(extra_path, prefix + extra_path.name)
+        temp_path.replace(zip_path)
+    except Exception:
+        if temp_path.exists():
+            temp_path.unlink()
+        raise
     print("已生成 {}（layout={}）".format(zip_path, args.layout))
     return 0
 
