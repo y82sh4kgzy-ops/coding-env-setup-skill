@@ -57,7 +57,7 @@ coding-env-setup-skill/
 CREATOR="$(dirname "$(find "${WORKBUDDY_CONFIG_DIR:-$HOME/.workbuddy}/plugins/cache/workbuddy-builtin/skill-skill-creator" -name quick_validate.py | head -n 1)")"
 python3 "$CREATOR/quick_validate.py" coding-env-uv-setup
 python3 tools/check_market_fields.py coding-env-uv-setup
-python3 tools/privacy_scan.py coding-env-uv-setup
+python3 tools/privacy_scan.py coding-env-uv-setup --forbid "<需要禁止出现的个人标识>"
 tools/run_selftest.sh
 python3 tools/build_zip.py coding-env-uv-setup dist --layout flat
 unzip -l dist/coding-env-uv-setup.zip | head -n 20

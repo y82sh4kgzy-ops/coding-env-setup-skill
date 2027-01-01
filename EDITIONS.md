@@ -22,6 +22,18 @@
 2. **再评估 1 元付费版**：若开放平台后台已开放计费选项且微信签约不麻烦，再以 `dist/coding-env-uv-setup-paid-1cny.zip` 提交付费版；若后台无计费项或开通流程过重，按约定直接保持免费开源，不强行改造许可。
 3. **授权措辞需作者确认**：付费版附带的 `LICENSE-MARKET-PAID.md` 是「市场购买者获得商业使用授权」的条款草案，发布前请作者核对授权范围与免责措辞；本文件不构成法律意见。
 
+## 查重备选名与作者字段
+
+开放平台多个字段独立查重，撞名时只改报错指的那一个字段并重新打包：
+
+| 顺位 | `name`（与目录名一致） | `display_name` | `display_name_en` |
+|---|---|---|---|
+| 主选 | `coding-env-uv-setup` | Python 编程环境配置（uv 隔离环境） | Python Coding Environment Setup with uv |
+| 备选 1 | `python-workspace-env-setup` | Python 工作区环境配置 | Python Workspace Environment Setup |
+| 备选 2 | `ai-coding-env-bootstrap` | AI 编程工作区环境初始化 | AI Coding Workspace Bootstrap |
+
+`SKILL.md` 的 `author` 当前为中性占位「个人开发者」，提交前请替换为开放平台已查重的开发者昵称；该字段与脱敏禁用词互不冲突时无需改动扫描规则。
+
 ## 与验收标准的对应
 
 - 两条路径均满足「GitHub 先行 + PolyForm NC 1.0.0 + 中文不可商用声明」。
