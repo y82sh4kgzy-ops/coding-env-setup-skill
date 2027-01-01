@@ -1,0 +1,8 @@
+# 追加到当前项目的 pyproject.toml，仅影响本项目，不修改全局配置。
+# 经本机 uv 0.12.5 实跑核对：uv init 后追加本段，uv venv 与 uv pip install 均正常。
+# 如需阿里云镜像，把 url 改为 https://mirrors.aliyun.com/pypi/simple/
+
+[[tool.uv.index]]
+name = "tsinghua"
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true

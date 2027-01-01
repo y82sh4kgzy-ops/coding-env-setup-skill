@@ -1,0 +1,6 @@
+﻿extension,count,total_bytes
+.jpg,1,4096
+.zip,1,2048
+.pdf,1,1024
+.md,1,512
+[无扩展名],1,256

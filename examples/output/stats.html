@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>文件后缀统计</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;margin:32px auto;max-width:900px;color:#222;background:#fff}h1{font-size:20px;margin-bottom:8px}p.note{color:#666;font-size:13px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}th{background:#f7f7f7}td.num{text-align:right;font-variant-numeric:tabular-nums}.bar{height:10px;background:#3b82f6;border-radius:2px}</style>
+</head>
+<body>
+<h1>文件后缀占用空间统计（前 5 项）</h1>
+<p class="note">数据由 scan_dir_stats.py 生成，仅含聚合数字，不含文件名或绝对路径。</p>
+<table><thead><tr><th>后缀</th><th>数量</th><th>占用字节</th><th>占比</th></tr></thead><tbody>
+<tr><td>.jpg</td><td class="num">1</td><td class="num">4096</td><td><div class="bar" style="width:100.0%"></div></td></tr>
+<tr><td>.zip</td><td class="num">1</td><td class="num">2048</td><td><div class="bar" style="width:50.0%"></div></td></tr>
+<tr><td>.pdf</td><td class="num">1</td><td class="num">1024</td><td><div class="bar" style="width:25.0%"></div></td></tr>
+<tr><td>.md</td><td class="num">1</td><td class="num">512</td><td><div class="bar" style="width:12.5%"></div></td></tr>
+<tr><td>[无扩展名]</td><td class="num">1</td><td class="num">256</td><td><div class="bar" style="width:6.25%"></div></td></tr>
+</tbody></table>
+</body>
+</html>
