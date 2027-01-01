@@ -26,8 +26,8 @@ def parse_frontmatter(text):
         m = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
         if m and m.group(1) in PLAIN_KEYS:
             val = m.group(2).strip()
-            if len(val) >= 2 and val[0] == val[-1] == '"':
-                val = val[1:-1]
+            if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+                val = val[1:-1].replace('\\"', '"')
             data[m.group(1)] = val
     return data, body
 
@@ -60,6 +60,9 @@ def main():
         errors.append("description 含尖括号")
     if "{{" in text or "}}" in text:
         errors.append("存在未替换的 {{ }} 占位符")
+    PLACEHOLDERS = ("个人开发者", "your-", "your_", "TODO", "TBD", "待填", "待替换", "示例作者")
+    if any(p.lower() in fm.get("author", "").lower() for p in PLACEHOLDERS):
+        errors.append("author 仍为语义占位，需替换为真实开发者昵称")
     zh_chars = len(re.findall(r"[\u4e00-\u9fff]", body))
     if zh_chars > 2500:
         errors.append("正文汉字数 {} 超过 2500".format(zh_chars))

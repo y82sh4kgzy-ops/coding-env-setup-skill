@@ -1,0 +1,11 @@
+{
+  "results": {
+    "A1_uv": true,
+    "A2_venv_and_pyproject": true,
+    "A3_system_python_unchanged": true,
+    "A4_agents_contract": true,
+    "A5_csv_output": true
+  },
+  "csv_detail": "5 行 5 种后缀",
+  "all_pass": true
+}

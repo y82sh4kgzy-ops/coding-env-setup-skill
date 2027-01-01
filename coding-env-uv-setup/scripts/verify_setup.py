@@ -7,10 +7,12 @@ import json
 import shutil
 import subprocess
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 AGENTS_KEYWORDS = ("只看不改", "当前工作区", "中文")
 CSV_HEADER = ("extension", "count", "total_bytes")
+NO_EXT = "[无扩展名]"
 
 
 def _version(cmd):
@@ -31,29 +33,51 @@ def _venv_python(workspace):
     return None
 
 
-def _check_csv(path):
+def _expected_rows(directory):
+    """按 scan_dir_stats.py 的同一规则重算目录后缀统计，返回排序后的三元组列表。"""
+    counts, sizes = defaultdict(int), defaultdict(int)
+    for entry in directory.rglob("*"):
+        if entry.is_symlink():
+            continue
+        try:
+            if entry.is_file():
+                ext = entry.suffix.lower() or NO_EXT
+                counts[ext] += 1
+                sizes[ext] += entry.stat().st_size
+        except OSError:
+            continue
+    return sorted(((ext, counts[ext], sizes[ext]) for ext in counts),
+                  key=lambda r: (-r[2], r[0]))
+
+
+def _check_csv(path, source_dir=None):
     if not path or not path.is_file():
         return False, "CSV 不存在"
     try:
+        raw = path.read_bytes()
+        if not raw.startswith(b"\xef\xbb\xbf"):
+            return False, "CSV 缺少 UTF-8 BOM"
         with path.open("r", encoding="utf-8-sig", newline="") as fh:
             rows = list(csv.reader(fh))
     except (OSError, UnicodeDecodeError, csv.Error) as exc:
         return False, "CSV 读取失败: {}".format(exc)
     if not rows or tuple(rows[0]) != CSV_HEADER:
         return False, "CSV 表头不符"
-    data = rows[1:]
-    exts = set()
-    for row in data:
-        if len(row) != 3:
-            return False, "CSV 列数不符"
-        exts.add(row[0])
-        try:
-            int(row[1]); int(row[2])
-        except ValueError:
-            return False, "CSV 数值列非法"
-    if len(data) != len(exts):
-        return False, "CSV 行数与后缀种类数不符"
-    return True, "{} 行 {} 种后缀".format(len(data), len(exts))
+    try:
+        data = [(r[0], int(r[1]), int(r[2])) for r in rows[1:] if len(r) == 3]
+    except ValueError:
+        return False, "CSV 数值列非法"
+    if len(data) != len(rows) - 1:
+        return False, "CSV 列数不符"
+    if source_dir is not None:
+        expected = _expected_rows(source_dir)
+        if data != expected:
+            return False, "CSV 与目录真实后缀统计不一致"
+    else:
+        exts = {r[0] for r in data}
+        if len(data) != len(exts):
+            return False, "CSV 行数与后缀种类数不符"
+    return True, "{} 行 {} 种后缀".format(len(data), len({r[0] for r in data}))
 
 
 def main():
@@ -61,6 +85,7 @@ def main():
     parser.add_argument("--workspace", default=".", help="工作区路径")
     parser.add_argument("--baseline", help="操作前 check_env.py 输出的基线 JSON 路径")
     parser.add_argument("--csv", help="示例程序产出的 CSV 路径")
+    parser.add_argument("--dir", help="被扫描目录；提供后 A5 与目录真实后缀统计逐行比对")
     args = parser.parse_args()
 
     workspace = Path(args.workspace).expanduser().resolve()
@@ -71,7 +96,9 @@ def main():
     agents = workspace / "AGENTS.md"
     agents_text = agents.read_text(encoding="utf-8") if agents.is_file() else ""
     agents_ok = all(k in agents_text for k in AGENTS_KEYWORDS)
-    csv_ok, csv_detail = _check_csv(Path(args.csv).expanduser().resolve() if args.csv else None)
+    csv_path = Path(args.csv).expanduser().resolve() if args.csv else None
+    source_dir = Path(args.dir).expanduser().resolve() if args.dir else None
+    csv_ok, csv_detail = _check_csv(csv_path, source_dir)
 
     baseline_ok = None
     if args.baseline:

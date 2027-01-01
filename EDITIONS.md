@@ -32,7 +32,9 @@
 | 备选 1 | `python-workspace-env-setup` | Python 工作区环境配置 | Python Workspace Environment Setup |
 | 备选 2 | `ai-coding-env-bootstrap` | AI 编程工作区环境初始化 | AI Coding Workspace Bootstrap |
 
-`SKILL.md` 的 `author` 当前为中性占位「个人开发者」，提交前请替换为开放平台已查重的开发者昵称；该字段与脱敏禁用词互不冲突时无需改动扫描规则。
+`SKILL.md` 的 `author` 已填真实开发者昵称 `miracle_fruit`（与 GitHub 展示名一致，不含本机路径或账号 ID）；若开放平台查重撞名，只替换该字段并同步改目录名后重新打包。
+
+**付费版发布门禁**：`LICENSE-MARKET-PAID.md` 目前仍标注为「草案，发布前需作者确认」。在作者本人确认商业授权范围、免责措辞与平台条款并移除草案状态之前，**不得提交付费版**，仅走免费开源版流程。
 
 ## 与验收标准的对应
 

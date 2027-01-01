@@ -21,7 +21,8 @@ cp "$TMP/stats.csv" "$TMP/workspace/stats.csv"
 ln -s "$(python3 -c 'import sys; print(sys.executable)')" "$TMP/workspace/.venv/bin/python"
 python3 "$SKILL/scripts/check_env.py" --workspace "$TMP/workspace" > "$TMP/baseline.json"
 python3 "$SKILL/scripts/verify_setup.py" --workspace "$TMP/workspace" \
-  --baseline "$TMP/baseline.json" --csv "$TMP/workspace/stats.csv" > "$TMP/verify.json"
+  --baseline "$TMP/baseline.json" --dir "$ROOT/examples/fixture" \
+  --csv "$TMP/workspace/stats.csv" > "$TMP/verify.json"
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); assert d["all_pass"], d' "$TMP/verify.json"
 
 rm -rf "$TMP"

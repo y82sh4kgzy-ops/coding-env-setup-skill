@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -20,6 +21,12 @@ def main():
     out = Path(args.out).expanduser().resolve()
     if not target.is_dir():
         print("目录不存在或无法访问: {}".format(target.name), file=sys.stderr)
+        return 2
+    try:
+        with os.scandir(target):
+            pass
+    except OSError as exc:
+        print("目录无读取权限，未生成 CSV: {} ({})".format(target.name, exc.strerror or str(exc)), file=sys.stderr)
         return 2
 
     counts = defaultdict(int)

@@ -5,8 +5,8 @@ display_name_en: Python Coding Environment Setup with uv
 description: "在当前工作区配置可由 AI 自动维护的 Python 运行环境：检查并安装 uv、新建虚拟环境、写 AGENTS.md 项目约定、配置国内 PyPI 镜像，并说明 .venv、pyproject.toml 等文件的用途。当用户说“帮我配置编程环境”“装一下 uv”“用 uv 给这个文件夹建个 Python 环境”“下载依赖太慢”“这个文件夹里的 .venv 是干什么的”时使用。"
 description_zh: "检查并安装 uv，在当前文件夹建立隔离的 Python 环境，写好 AI 项目约定，并用一个可核对的小程序验证环境可用。"
 description_en: "Checks and installs uv, sets up an isolated Python environment in the current folder, writes project conventions for the AI assistant, and verifies the setup with a small script."
-version: 1.0.0
-author: "个人开发者"
+version: 1.0.2
+author: "miracle_fruit"
 examples_zh:
   - "帮我检查电脑上有没有 uv，没有的话装到个人主目录，不要动原来的 Python"
   - "用 uv 给这个文件夹建一个 Python 环境，写个程序统计下载目录里各种后缀的文件数量和占用空间，存成 CSV"
@@ -21,19 +21,19 @@ examples_en:
 
 ## 目标
 
-在用户指定的本地工作区（默认当前文件夹）内建立由 uv 自动维护的 Python 运行环境，并让一个依赖第三方库的程序在该环境中跑出可核对的结果。读者是有推理能力的 Agent；本文件只规定「做成什么样」与「不能越过什么」，不规定操作顺序。
+在用户指定的本地工作区（默认当前文件夹）内建立由 uv 自动维护的 Python 隔离环境，并让一个在该环境中运行的程序产出可核对的结果。当用户有第三方库需求时，由 uv 安装并验证可导入。读者是有推理能力的 Agent；本文件只规定「做成什么样」与「不能越过什么」，不规定操作顺序。
 
 ## 验收标准
 
-每条均可由 `scripts/verify_setup.py` 自动判定，或由用户在半分钟内人工核对。
+A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 与 `--csv` 才能与目录真实统计逐行比对）；A6–A8 由用户在半分钟内人工核对。
 
 | 编号 | 标准 | 判定方式 |
 |---|---|---|
-| A1 | `uv --version` 在当前 shell 返回版本号 | 脚本：`uv.found` 为真 |
+| A1 | `uv --version` 在当前 shell 返回版本号 | 脚本：`check_env.py` 的 `uv_found` 为真，或 `verify_setup.py` 的 `A1_uv` 为真 |
 | A2 | 工作区存在 `.venv/` 与 `pyproject.toml`，且解释器可执行 | 脚本：`.venv` 内解释器 `--version` 成功 |
-| A3 | 系统 Python 未被改动 | 脚本：操作前后 `python3` 路径与版本一致 |
+| A3 | 系统 Python 未被改动 | 脚本：操作前后 `python3` 路径与版本一致；`check_env.py` 与 `verify_setup.py` 须用同一个系统 `python3` 运行 |
 | A4 | 工作区根目录 `AGENTS.md` 含三条约定 | 脚本：存在且含「只看不改」「当前工作区」「中文」 |
-| A5 | 示例程序在隔离环境中运行完成 | 脚本：退出码 0，CSV 存在且行数等于后缀种类数 |
+| A5 | 示例程序在隔离环境中运行完成 | 脚本：CSV 存在、UTF-8 带 BOM、三列数值合法，且与 `--dir` 目录真实后缀统计逐行一致；第三方库导入由 `uv` 实跑核对 |
 | A6 | 用户拿到核对方法 | 人工：回复列出新增文件及用途，并给出两条核对动作 |
 | A7 | 回复全中文 | 人工 |
 | A8 | 未越界 | 人工：命令记录无 `sudo`，无工作区外写操作（经确认的 uv 安装除外） |
@@ -60,7 +60,7 @@ examples_en:
 ## 输出规格
 
 - **环境检测报告**：uv 是否安装及版本、Python 版本、工作区相对路径、路径风险提示；四五项中文，不贴原始 JSON。
-- **新增文件清单**：每行一个相对路径加一句用途，沿用四类文件说法（见 `@references/workspace-files.md`）。
+- **新增文件清单**：每行一个相对路径加一句用途，沿用四类文件说法（见 `@references/workspace-files.md`）；`.gitignore` 仅在用户要求上传代码或接入外部接口时按需生成。
 - **CSV**：三列 `extension,count,total_bytes`；扩展名小写，无扩展名记为 `[无扩展名]`；按 `total_bytes` 降序、同值按 `extension` 升序；不含被扫描目录的绝对路径；UTF-8 带 BOM。
 - **HTML**：单文件，样式与图形内联，不引用外部资源，离线可打开。
 - **最终回复**固定包含：做了什么、产物在哪里、怎么核对、没有做什么或需要用户确认什么。

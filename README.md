@@ -11,7 +11,7 @@
 - 检查并安装 `uv` 到个人主目录，不改动系统 Python
 - 在当前工作区建立 `.venv` 隔离环境与 `pyproject.toml`
 - 按需配置国内 PyPI 镜像（清华 / 阿里云）
-- 生成 `AGENTS.md` 三条项目约定与 `.gitignore`
+- 生成 `AGENTS.md` 三条项目约定，按需生成 `.gitignore`
 - 用目录后缀统计脚本 + CSV + 离线 HTML 条形图做端到端验收
 - 解释工作区四类文件各自职责
 
@@ -40,6 +40,7 @@
 coding-env-setup-skill/
 ├── README.md             本文件
 ├── LICENSE               PolyForm Noncommercial License 1.0.0 官方全文
+├── NOTICE.md             中文非商用许可声明（随发行包分发）
 ├── EDITIONS.md           免费开源版 vs 1 元付费版对比
 ├── CHANGELOG.md          版本记录
 ├── coding-env-uv-setup/  技能包（仅此目录进 zip）
@@ -54,13 +55,26 @@ coding-env-setup-skill/
 ## 校验与打包
 
 ```bash
-CREATOR="$(dirname "$(find "${WORKBUDDY_CONFIG_DIR:-$HOME/.workbuddy}/plugins/cache/workbuddy-builtin/skill-skill-creator" -name quick_validate.py | head -n 1)")"
-python3 "$CREATOR/quick_validate.py" coding-env-uv-setup
+# 1. 仓库内校验（无需额外安装）
 python3 tools/check_market_fields.py coding-env-uv-setup
-python3 tools/privacy_scan.py coding-env-uv-setup --forbid "<需要禁止出现的个人标识>"
+python3 tools/privacy_scan.py coding-env-uv-setup . --forbid "<需要禁止出现的个人标识>"
 tools/run_selftest.sh
-python3 tools/build_zip.py coding-env-uv-setup dist --layout flat
-unzip -l dist/coding-env-uv-setup.zip | head -n 20
+tools/run_e2e.sh
+tools/run_degradation_tests.sh
+
+# 2. 本机内置 quick_validate.py 校验（需已安装 WorkBuddy）
+CREATOR="$(dirname "$(find "${WORKBUDDY_CONFIG_DIR:-$HOME/.workbuddy}/plugins/cache/workbuddy-builtin/skill-skill-creator" -name quick_validate.py 2>/dev/null | head -n 1)")"
+if [ -n "$CREATOR" ]; then python3 "$CREATOR/quick_validate.py" coding-env-uv-setup; else echo "未安装 WorkBuddy，跳过本机校验"; fi
+
+# 3. 生成四个发行包（免费/付费 × flat/wrapped）
+python3 tools/build_zip.py coding-env-uv-setup dist --layout flat --name coding-env-uv-setup-free --extra-file LICENSE --extra-file NOTICE.md
+python3 tools/build_zip.py coding-env-uv-setup dist --layout wrapped --name coding-env-uv-setup-free-wrapped --extra-file LICENSE --extra-file NOTICE.md
+python3 tools/build_zip.py coding-env-uv-setup dist --layout flat --name coding-env-uv-setup-paid-1cny --extra-file LICENSE --extra-file LICENSE-MARKET-PAID.md
+python3 tools/build_zip.py coding-env-uv-setup dist --layout wrapped --name coding-env-uv-setup-paid-1cny-wrapped --extra-file LICENSE --extra-file LICENSE-MARKET-PAID.md
+
+# 4. 包内容与脱敏复核
+python3 tools/privacy_scan.py dist
+for z in dist/*.zip; do unzip -l "$z" | head -n 20; done
 ```
 
 zip 顶层结构存在两种口径：开放平台社区实测要求顶层直接是 `SKILL.md`（`flat`），客户端「导入个人技能」与本机 `package_skill.py` 要求带一层同名目录（`wrapped`）。先用 `flat` 上传，若报解析失败再改 `--layout wrapped`，以平台实时报错为准。
@@ -69,7 +83,7 @@ zip 顶层结构存在两种口径：开放平台社区实测要求顶层直接�
 
 `examples/output/` 中的 CSV 与 HTML 均由 `examples/fixture/` 真实运行生成，并与 `tools/run_selftest.sh` 逐字节比对。README 与审核表单中涉及的数字一律取自该基线，不手工编造。
 
-核对环境是否配好：运行 `python3 coding-env-uv-setup/scripts/check_env.py` 查看只读检测结果；完成配置后运行 `python3 coding-env-uv-setup/scripts/verify_setup.py --workspace <目标目录> --baseline <基线JSON>` 查看 A1–A5 判定。
+核对环境是否配好：运行 `python3 coding-env-uv-setup/scripts/check_env.py --workspace <目标目录>` 保存基线 JSON；完成配置后用同一个系统 `python3` 运行 `python3 coding-env-uv-setup/scripts/verify_setup.py --workspace <目标目录> --baseline <基线JSON> --dir <被扫描目录> --csv <统计CSV>` 查看 A1–A5 判定（A5 会与目录真实后缀统计逐行比对）。
 
 ## 平台与范围说明
 
