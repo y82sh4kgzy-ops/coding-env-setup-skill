@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # 端到端实跑：在工作区内新建空目录，完整走通四类触发并保存 A1–A5 判定证据。
+# 前置条件：已安装 uv、可联网（下载 CPython 3.12 与 tabulate）；离线或仅装其他版本时
+# 可把下方 --python 3.12 与 tabulate 替换为本地可用版本与包。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILL="$ROOT/coding-env-uv-setup"
