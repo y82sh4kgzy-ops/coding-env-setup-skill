@@ -4,8 +4,8 @@
 
 - 明确未指定语言、其他语言、概念问答、仅安装 uv 和无第三方库需求时的触发边界。
 - 增加已有环境复用、重复执行幂等、已有文件保留与冲突确认要求。
-- 标准验收改用工作区内合成样例，不主动扫描 Downloads；端到端测试不再默认写入国内镜像配置。
-- 统一 `uv init --no-readme --bare --vcs none --name <项目名>` 的副作用说明：实测空项目只生成 `pyproject.toml`，不创建 `.git/`、`.gitignore`、`.python-version` 或 `src/`。
+- 标准验收改用工作区内合成样例，不主动扫描 Downloads。
+- 统一 `uv init --no-readme --bare --vcs none --name <项目名>` 的副作用说明：实测空项目只生成 `pyproject.toml`，端到端门禁断言不创建 `.git/`、`.gitignore` 或 `src/`。
 - 重复验收优先只读核对已有产物，重跑示例使用不冲突的临时输出，避免覆盖已有 CSV/HTML。
 - 技能资源路径兼容 Kimi Code 的 `${KIMI_SKILL_DIR}`，最终回复补充 uv/Python 版本与产物用途。
 

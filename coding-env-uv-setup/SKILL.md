@@ -29,7 +29,7 @@ examples_en:
 
 - 类型为 Workflow；创建与更新日期为 2027-01-01。仅声明已实测的 macOS + Python/uv，Windows、Linux 和其他语言需另行验证。
 - 未指定语言的「配置编程环境」按 Python/uv 完整配置；明确指定其他语言时，不套用本技能。
-- 「检查/安装 uv」只完成 uv 检测或安装；概念问答只解释，不写文件；普通任务没有第三方库需求时不建虚拟环境。
+- 「检查/安装 uv」只完成 uv 检测或安装；概念问答只解释，不写文件；未要求配置编程环境的普通任务没有第三方库需求时不建虚拟环境。
 - 只执行用户请求的范围，对应未执行的验收项记为不适用。标准验收使用工作区内合成样例，不主动扫描 Downloads。
 
 ## 验收标准
@@ -84,7 +84,7 @@ A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 
 - 依赖交给 uv；不手敲 `pip install`，不手动创建 `.venv`。
 - 镜像按需配置：出现下载慢或超时并取得用户确认后，只修改当前项目配置，不预先修改用户配置。
 - 让用户核对结果，而不是让用户读代码；用中文解释执行过的命令，不要求用户记住命令。
-- uv 具体命令以官方文档为准，已在 `templates/uv-mirror.toml` 与 `references/troubleshooting.md` 中给出经实跑核对的写法。
+- uv 具体命令以官方文档为准，已在 `templates/uv-mirror.toml` 与 `references/troubleshooting.md` 中给出写法；`templates/uv-mirror.toml` 与 `templates/gitignore.template` 目前未被自动门禁覆盖，仅作历史人工核对参考。
 
 ## 已知陷阱
 

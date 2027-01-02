@@ -34,7 +34,7 @@
 
 源码仓库是唯一维护入口，各 Agent 的安装入口指向它或由它同步，不分别修改安装副本。
 
-**Kimi Code（用户级，适用于所有项目）**：以下操作会写入工作区以外的用户主目录，与技能硬边界「不写工作区以外的文件」冲突，**须由你明确确认后执行**；目标已存在时停止并先核对，不覆盖。
+**Kimi Code（用户级，适用于所有项目）**：在仓库根目录执行以下命令。操作会写入工作区以外的用户主目录，与技能硬边界「不写工作区以外的文件」冲突，**须由你明确确认后执行**；目标已存在时停止并先核对，不覆盖。
 
 ```bash
 mkdir -p "$HOME/.agents/skills"
@@ -43,7 +43,7 @@ ln -s "$(pwd)/coding-env-uv-setup" "$HOME/.agents/skills/coding-env-uv-setup"
 
 多 Agent 共用本机安装时，也可把该链接指向已同步的 WorkBuddy 技能目录，避免增加安装副本。
 
-**WorkBuddy**：将 `coding-env-uv-setup/` 复制到 `~/.workbuddy/skills/`，或导入打包好的 zip。更新后核对安装版与源码版一致：
+**WorkBuddy**：将 `coding-env-uv-setup/` 复制到 `~/.workbuddy/skills/`，或导入打包好的 zip。以下操作会写入用户主目录，**须由你明确确认后执行**；目标已存在时先核对，不覆盖。更新后核对安装版与源码版一致：
 
 ```bash
 diff -rq coding-env-uv-setup "$HOME/.workbuddy/skills/coding-env-uv-setup"
