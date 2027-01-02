@@ -27,7 +27,7 @@ examples_en:
 
 ## 适用范围与触发边界
 
-- 类型为 Workflow；创建与更新日期为 2027-01-01。仅声明已实测的 macOS + Python/uv，Windows、Linux 和其他语言需另行验证。
+- 类型为 Workflow；创建于 2027-01-01，1.1.0 定稿于 2027-01-02。仅声明已实测的 macOS + Python/uv，Windows、Linux 和其他语言需另行验证。
 - 未指定语言的「配置编程环境」按 Python/uv 完整配置；明确指定其他语言时，不套用本技能。
 - 「检查/安装 uv」只完成 uv 检测或安装；概念问答只解释，不写文件；未要求配置编程环境的普通任务没有第三方库需求时不建虚拟环境。
 - 只执行用户请求的范围，对应未执行的验收项记为不适用。标准验收使用工作区内合成样例，不主动扫描 Downloads。
@@ -55,7 +55,7 @@ A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 
 - 工具：shell、文件读写、当前工作区。
 - 脚本（位于技能目录 `scripts/`，仅用 Python 标准库，兼容 3.8+）：`check_env.py`（操作前只读检测）、`verify_setup.py`（操作后验收）、`scan_dir_stats.py`（目录统计生成 CSV）、`render_stats_html.py`（CSV 渲染离线条形图网页）。
 - 模板（`templates/`）：`AGENTS.md`、`gitignore.template`、`uv-mirror.toml`。
-- 按需读取技能目录下的 `references/workspace-files.md`、`references/troubleshooting.md`；Kimi Code 可用 `${KIMI_SKILL_DIR}` 定位技能目录。
+- 按需读取技能目录下的 `references/workspace-files.md`、`references/troubleshooting.md`。
 
 **边界（硬约束）**
 - 不使用 `sudo`；不安装、升级、卸载系统 Python；不改动电脑原有 Python 环境。
@@ -63,7 +63,7 @@ A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 
 - 扫描工作区以外的目录前先取得用户同意，且只读。
 - 不在代码、配置、回复中写入真实密钥；`.env` 仅作为 `.gitignore` 忽略项出现。
 - 已有可用的 uv、`.venv` 或 `pyproject.toml` 时直接复用；重复执行不得重复追加配置。
-- 仅配置环境时，项目初始化只生成 `pyproject.toml`，不额外创建 Git 仓库、`.gitignore` 或源码目录；用户需要项目脚手架时另行处理。
+- 仅配置环境时，项目初始化只生成 `pyproject.toml`（已实测，端到端门禁断言不创建 `.git/`、`.gitignore` 或 `src/`），不额外创建 Git 仓库或源码目录；用户需要项目脚手架时另行处理。
 - 不覆盖工作区已有同名文件，不删除任何用户文件；需要合并 `AGENTS.md`、`pyproject.toml` 或 `.gitignore` 时保留原内容，有冲突先取得用户确认。
 - 重复验收优先只读核对已有 CSV/HTML；必须重跑示例时，输出到本次新建且名称不冲突的临时文件，验证后仅清理本次生成的临时文件。
 - 工作区路径出现云盘同步目录、特殊字符或层级过深时，只提示风险，不擅自搬家。
@@ -96,7 +96,7 @@ A1–A5 由 `scripts/verify_setup.py` 自动判定（A5 需同时传入 `--dir` 
 | 依赖下载长时间卡住 | 默认海外源在国内访问受限 | 经用户确认后，在项目的 `pyproject.toml` 配置国内镜像 |
 | 首次读取下载目录时系统弹窗 | macOS 隐私保护 | 告知用户选择允许 |
 | 安装 uv 时弹出联网确认框 | 权限模式为请求审批 | 告知用户确认即可 |
-| 仅配置环境却多出项目脚手架文件 | 默认 `uv init` 会生成 Git 与源码目录 | 使用已实测的 `uv init --no-readme --bare --vcs none --name <项目名>`，空项目只生成 `pyproject.toml`，并在交付时列出实际新增文件 |
+| 仅配置环境却多出项目脚手架文件 | 默认 `uv init` 会生成 Git 与源码目录 | 使用已实测的 `uv init --no-readme --bare --vcs none --name <项目名>`，端到端门禁断言不创建 `.git/`、`.gitignore` 或 `src/`，并在交付时列出实际新增文件 |
 | 重复验收覆盖已有 CSV | 示例命令沿用固定 `--out` | 已有产物先只读核对；重跑使用不冲突的临时路径，验证后清理本次临时文件 |
 | 接手的程序首次运行报缺少依赖 | 程序漏记了某个库 | 由 uv 补装后重跑 |
 

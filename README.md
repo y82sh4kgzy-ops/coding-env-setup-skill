@@ -30,7 +30,7 @@
 
 ## 安装方式
 
-把本仓库的 GitHub 地址交给任意 coding agent，让它按 `AGENTS.md` 或 `CLAUDE.md` 的路由安装，只暴露一个根技能 `coding-env-uv-setup`；私有配置与本地路径留在本地 overlay，不进入公开仓库。
+把本仓库的 GitHub 地址交给任意 coding agent，让它按本 README「安装方式」安装，只暴露一个根技能 `coding-env-uv-setup`；私有配置与本地路径留在本地 overlay，不进入公开仓库。
 
 源码仓库是唯一维护入口，各 Agent 的安装入口指向它或由它同步，不分别修改安装副本。
 
