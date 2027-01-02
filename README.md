@@ -32,7 +32,31 @@
 
 把本仓库的 GitHub 地址交给任意 coding agent，让它按 `AGENTS.md` 或 `CLAUDE.md` 的路由安装，只暴露一个根技能 `coding-env-uv-setup`；私有配置与本地路径留在本地 overlay，不进入公开仓库。
 
-手动安装：将 `coding-env-uv-setup/` 目录复制到 WorkBuddy 的个人技能目录 `~/.workbuddy/skills/`，或直接导入打包好的 zip。
+源码仓库是唯一维护入口，各 Agent 的安装入口指向它或由它同步，不分别修改安装副本。
+
+**Kimi Code（用户级，适用于所有项目）**：以下操作会写入工作区以外的用户主目录，与技能硬边界「不写工作区以外的文件」冲突，**须由你明确确认后执行**；目标已存在时停止并先核对，不覆盖。
+
+```bash
+mkdir -p "$HOME/.agents/skills"
+ln -s "$(pwd)/coding-env-uv-setup" "$HOME/.agents/skills/coding-env-uv-setup"
+```
+
+多 Agent 共用本机安装时，也可把该链接指向已同步的 WorkBuddy 技能目录，避免增加安装副本。
+
+**WorkBuddy**：将 `coding-env-uv-setup/` 复制到 `~/.workbuddy/skills/`，或导入打包好的 zip。更新后核对安装版与源码版一致：
+
+```bash
+diff -rq coding-env-uv-setup "$HOME/.workbuddy/skills/coding-env-uv-setup"
+```
+
+**WorkBuddy Code 与桌面内置 CLI**：以下操作同样会写入用户主目录，**须由你明确确认后执行**；目标已存在时先核对，不覆盖。
+
+```bash
+mkdir -p "$HOME/.codebuddy/skills"
+ln -s "$HOME/.workbuddy/skills/coding-env-uv-setup" "$HOME/.codebuddy/skills/coding-env-uv-setup"
+```
+
+`context-infrastructure` 的安装协议与登记文件由另一仓库提供，不在本仓库范围内。
 
 ## 目录结构
 
@@ -89,4 +113,6 @@ zip 顶层结构存在两种口径：开放平台社区实测要求顶层直接�
 
 ## 平台与范围说明
 
-首轮仅针对 macOS 验证；Windows / Linux 的路径与命令差异未实测，不声明支持。`context-infrastructure` 的三层记忆、cron 与 OpenCode Server 属于另一套可选进阶体系，不在本技能范围内。
+首轮仅针对 macOS 验证；Windows / Linux 的路径与命令差异未实测，不声明支持。跨客户端自然语言冷启动的实测声明未在本仓库验证，本仓库仅声明 macOS 下已实测的本地门禁与端到端验收。
+
+`context-infrastructure` 的三层记忆、cron 与 OpenCode Server 属于另一套可选进阶体系，不在本技能范围内。
